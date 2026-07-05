@@ -1,0 +1,98 @@
+<UserControl x:Class="NetworkMonitor.UI.Views.SubnetsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:converters="clr-namespace:NetworkMonitor.UI.Converters">
+
+    <UserControl.Resources>
+        <converters:DateTimeToLocalStringConverter x:Key="DateTimeToLocalStringConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Add Subnet -->
+        <materialDesign:Card Grid.Row="0" Padding="16" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox materialDesign:HintAssist.Hint="زیرشبکه جدید (مثال: 192.168.1.0/24)"
+                         Text="{Binding NewSubnetCidr, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                <Button Grid.Column="1"
+                        Content="افزودن"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Command="{Binding AddSubnetCommand}"
+                        Margin="12,0,0,0" />
+            </Grid>
+        </materialDesign:Card>
+
+        <TextBlock Grid.Row="1"
+                   Text="{Binding ErrorMessage}"
+                   Foreground="{StaticResource DangerBrush}"
+                   Margin="0,0,0,8"
+                   Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <DataGrid Grid.Column="0"
+                      ItemsSource="{Binding Subnets}"
+                      SelectedItem="{Binding SelectedSubnet}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      Margin="0,0,8,0">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="CIDR" Binding="{Binding SubnetCidr}" Width="*" />
+                    <DataGridCheckBoxColumn Header="فعال" Binding="{Binding IsEnabled}" Width="60" />
+                    <DataGridTextColumn Header="تاریخ ایجاد"
+                                        Binding="{Binding CreatedAtUtc, Converter={StaticResource DateTimeToLocalStringConverter}}"
+                                        Width="140" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <materialDesign:Card Grid.Column="1" Padding="16">
+                <StackPanel Visibility="{Binding SelectedSubnet, Converter={StaticResource NullToVisibilityConverter}}">
+                    <TextBlock Text="ویرایش زیرشبکه" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+
+                    <TextBox materialDesign:HintAssist.Hint="CIDR"
+                             Text="{Binding EditSubnetCidr, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,12" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="ذخیره"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Command="{Binding UpdateSubnetCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="فعال/غیرفعال"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Command="{Binding ToggleEnabledCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="حذف"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Foreground="{StaticResource DangerBrush}"
+                                Command="{Binding DeleteSubnetCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </materialDesign:Card>
+        </Grid>
+
+        <ProgressBar Grid.Row="2"
+                     IsIndeterminate="True"
+                     VerticalAlignment="Top"
+                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+    </Grid>
+</UserControl>

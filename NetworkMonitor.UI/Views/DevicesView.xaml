@@ -1,0 +1,195 @@
+<UserControl x:Class="NetworkMonitor.UI.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:converters="clr-namespace:NetworkMonitor.UI.Converters"
+             xmlns:enums="clr-namespace:NetworkMonitor.Core.Enums;assembly=NetworkMonitor.Core">
+
+    <UserControl.Resources>
+        <converters:DeviceTypeToIconConverter x:Key="DeviceTypeToIconConverter" />
+        <converters:DeviceTypeToTextConverter x:Key="DeviceTypeToTextConverter" />
+        <converters:DeviceStatusToBrushConverter x:Key="DeviceStatusToBrushConverter" />
+        <converters:DeviceStatusToTextConverter x:Key="DeviceStatusToTextConverter" />
+        <converters:DateTimeToLocalStringConverter x:Key="DateTimeToLocalStringConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <ObjectDataProvider x:Key="DeviceStatusValues"
+                            MethodName="GetValues"
+                            ObjectType="{x:Type enums:DeviceStatus}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="enums:DeviceStatus" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <materialDesign:Card Grid.Row="0" Padding="12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+                         materialDesign:HintAssist.Hint="جستجو (IP، نام میزبان، MAC، کاربر...)"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Margin="0,0,8,0" />
+
+                <ComboBox Grid.Column="1"
+                          materialDesign:HintAssist.Hint="فیلتر وضعیت"
+                          SelectedValue="{Binding StatusFilter}"
+                          SelectedValuePath="Tag"
+                          Margin="0,0,8,0">
+                    <ComboBoxItem Content="همه" Tag="{x:Null}" />
+                    <ComboBoxItem Content="آنلاین" Tag="{x:Static enums:DeviceStatus.Online}" />
+                    <ComboBoxItem Content="آفلاین" Tag="{x:Static enums:DeviceStatus.Offline}" />
+                    <ComboBoxItem Content="تازه کشف‌شده" Tag="{x:Static enums:DeviceStatus.NewlyDiscovered}" />
+                </ComboBox>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="پاک کردن فیلتر"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Command="{Binding ClearFiltersCommand}"
+                            Margin="0,0,8,0" />
+                    <Button Content="بروزرسانی"
+                            Style="{StaticResource MaterialDesignRaisedButton}"
+                            Command="{Binding LoadDevicesCommand}" />
+                </StackPanel>
+            </Grid>
+        </materialDesign:Card>
+
+        <TextBlock Grid.Row="0"
+                   Text="{Binding ErrorMessage}"
+                   Foreground="{StaticResource DangerBrush}"
+                   Margin="0,0,0,4"
+                   VerticalAlignment="Bottom"
+                   Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Device List -->
+            <DataGrid Grid.Column="0"
+                      ItemsSource="{Binding DevicesView}"
+                      SelectedItem="{Binding SelectedDevice}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      SelectionMode="Single"
+                      materialDesign:DataGridAssist.CellPadding="8"
+                      Margin="0,0,8,0">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="40">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <materialDesign:PackIcon Kind="{Binding Type, Converter={StaticResource DeviceTypeToIconConverter}}"
+                                                         Width="20" Height="20"
+                                                         HorizontalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="IP" Binding="{Binding IpAddress}" Width="120" />
+                    <DataGridTextColumn Header="نام میزبان" Binding="{Binding Hostname}" Width="*" />
+                    <DataGridTextColumn Header="MAC" Binding="{Binding MacAddress}" Width="140" />
+                    <DataGridTemplateColumn Header="وضعیت" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8"
+                                             Fill="{Binding Status, Converter={StaticResource DeviceStatusToBrushConverter}}"
+                                             VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding Status, Converter={StaticResource DeviceStatusToTextConverter}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="نوع" Binding="{Binding Type, Converter={StaticResource DeviceTypeToTextConverter}}" Width="90" />
+                    <DataGridTextColumn Header="Latency" Binding="{Binding LatencyMs}" Width="70" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Detail Panel -->
+            <materialDesign:Card Grid.Column="1" Padding="16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Visibility="{Binding SelectedDevice, Converter={StaticResource NullToVisibilityConverter}}">
+                        <TextBlock Text="جزئیات دستگاه" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+
+                        <TextBlock Text="آدرس IP" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                        <TextBlock Text="{Binding SelectedDevice.IpAddress}" FontWeight="SemiBold" Margin="0,0,0,8" />
+
+                        <TextBlock Text="نام میزبان" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                        <TextBlock Text="{Binding SelectedDevice.Hostname}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="MAC" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                        <TextBlock Text="{Binding SelectedDevice.MacAddress}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="آخرین مشاهده" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                        <TextBlock Text="{Binding SelectedDevice.LastSeenUtc, Converter={StaticResource DateTimeToLocalStringConverter}}" Margin="0,0,0,16" />
+
+                        <Separator Margin="0,0,0,12" />
+
+                        <TextBlock Text="تخصیص دستی" FontWeight="Bold" Margin="0,0,0,8" />
+
+                        <TextBox materialDesign:HintAssist.Hint="نام کاربر"
+                                 Text="{Binding AssignedUserName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 Margin="0,0,0,8" />
+
+                        <TextBox materialDesign:HintAssist.Hint="واحد / دپارتمان"
+                                 Text="{Binding AssignedDepartment, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 Margin="0,0,0,8" />
+
+                        <TextBox materialDesign:HintAssist.Hint="یادداشت"
+                                 Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 AcceptsReturn="True"
+                                 MinHeight="60"
+                                 TextWrapping="Wrap"
+                                 Margin="0,0,0,12" />
+
+                        <Button Content="ذخیره تخصیص"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Command="{Binding SaveAssignmentCommand}"
+                                HorizontalAlignment="Stretch" />
+
+                        <TextBlock Text="پورت‌های باز" FontWeight="Bold" Margin="0,16,0,8" />
+                        <ItemsControl ItemsSource="{Binding SelectedDevice.OpenPorts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="{Binding PortNumber}" FontWeight="SemiBold" Width="50" />
+                                        <TextBlock Text="{Binding ServiceName}" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </materialDesign:Card>
+
+            <TextBlock Grid.Column="1"
+                       Text="یک دستگاه را از لیست انتخاب کنید"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding SelectedDevice, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" />
+        </Grid>
+
+        <ProgressBar Grid.Row="1"
+                     IsIndeterminate="True"
+                     VerticalAlignment="Top"
+                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+    </Grid>
+</UserControl>

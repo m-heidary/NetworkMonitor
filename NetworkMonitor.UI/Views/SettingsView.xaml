@@ -1,0 +1,122 @@
+<UserControl x:Class="NetworkMonitor.UI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:converters="clr-namespace:NetworkMonitor.UI.Converters">
+
+    <UserControl.Resources>
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="720">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="{StaticResource DangerBrush}"
+                       Margin="0,0,0,8"
+                       Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+
+            <TextBlock Text="{Binding SaveSuccessMessage}"
+                       Foreground="{StaticResource SafeBrush}"
+                       Margin="0,0,0,8"
+                       Visibility="{Binding SaveSuccessMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+
+            <!-- Scan Settings -->
+            <materialDesign:Card Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="تنظیمات اسکن" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+
+                    <TextBox materialDesign:HintAssist.Hint="فاصله اسکن (ثانیه)"
+                             Text="{Binding ScanIntervalSeconds, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,8" />
+
+                    <TextBox materialDesign:HintAssist.Hint="محدوده پیش‌فرض Subnet"
+                             Text="{Binding SubnetRange, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                </StackPanel>
+            </materialDesign:Card>
+
+            <!-- Active Directory -->
+            <materialDesign:Card Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Active Directory" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+
+                    <CheckBox Content="فعال‌سازی همگام‌سازی AD"
+                              IsChecked="{Binding EnableAdSync}"
+                              Margin="0,0,0,8" />
+
+                    <TextBox materialDesign:HintAssist.Hint="فاصله همگام‌سازی (دقیقه)"
+                             Text="{Binding AdSyncIntervalMinutes, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                </StackPanel>
+            </materialDesign:Card>
+
+            <!-- Email Alerts -->
+            <materialDesign:Card Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="هشدار ایمیل" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+
+                    <CheckBox Content="فعال‌سازی هشدار ایمیل"
+                              IsChecked="{Binding EnableEmailAlerts}"
+                              Margin="0,0,0,8" />
+
+                    <TextBox materialDesign:HintAssist.Hint="SMTP Host"
+                             Text="{Binding SmtpHost, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,8" />
+
+                    <TextBox materialDesign:HintAssist.Hint="SMTP Port"
+                             Text="{Binding SmtpPort, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,8" />
+
+                    <TextBox materialDesign:HintAssist.Hint="نام کاربری SMTP"
+                             Text="{Binding SmtpUsername, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,8" />
+
+                    <PasswordBox x:Name="SmtpPasswordBox"
+                                 materialDesign:HintAssist.Hint="رمز عبور SMTP"
+                                 Style="{StaticResource MaterialDesignOutlinedPasswordBox}"
+                                 Margin="0,0,0,8"
+                                 PasswordChanged="SmtpPasswordBox_OnPasswordChanged" />
+
+                    <TextBox materialDesign:HintAssist.Hint="ایمیل گیرنده هشدار"
+                             Text="{Binding AlertRecipientEmail, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                </StackPanel>
+            </materialDesign:Card>
+
+            <!-- Telegram Alerts -->
+            <materialDesign:Card Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="هشدار تلگرام" FontWeight="Bold" FontSize="16" Margin="0,0,0,12" />
+
+                    <CheckBox Content="فعال‌سازی هشدار تلگرام"
+                              IsChecked="{Binding EnableTelegramAlerts}"
+                              Margin="0,0,0,8" />
+
+                    <TextBox materialDesign:HintAssist.Hint="Bot Token"
+                             Text="{Binding TelegramBotToken, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,8" />
+
+                    <TextBox materialDesign:HintAssist.Hint="Chat ID"
+                             Text="{Binding TelegramChatId, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" />
+                </StackPanel>
+            </materialDesign:Card>
+
+            <Button Content="ذخیره تنظیمات"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Command="{Binding SaveSettingsCommand}"
+                    HorizontalAlignment="Left"
+                    Padding="24,8" />
+
+            <ProgressBar IsIndeterminate="True"
+                         Margin="0,12,0,0"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

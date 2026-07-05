@@ -1,0 +1,109 @@
+<UserControl x:Class="NetworkMonitor.UI.Views.ChangeLogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:converters="clr-namespace:NetworkMonitor.UI.Converters"
+             xmlns:entities="clr-namespace:NetworkMonitor.Core.Entities;assembly=NetworkMonitor.Core">
+
+    <UserControl.Resources>
+        <converters:ChangeTypeToTextConverter x:Key="ChangeTypeToTextConverter" />
+        <converters:DateTimeToLocalStringConverter x:Key="DateTimeToLocalStringConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <materialDesign:Card Grid.Row="0" Padding="12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+                         materialDesign:HintAssist.Hint="جستجو..."
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Margin="0,0,8,0" />
+
+                <ComboBox Grid.Column="1"
+                          materialDesign:HintAssist.Hint="نوع تغییر"
+                          SelectedValue="{Binding TypeFilter}"
+                          SelectedValuePath="Tag"
+                          Margin="0,0,8,0">
+                    <ComboBoxItem Content="همه" Tag="{x:Null}" />
+                    <ComboBoxItem Content="دستگاه جدید" Tag="{x:Static entities:ChangeType.NewDeviceDiscovered}" />
+                    <ComboBoxItem Content="آفلاین شد" Tag="{x:Static entities:ChangeType.DeviceWentOffline}" />
+                    <ComboBoxItem Content="آنلاین شد" Tag="{x:Static entities:ChangeType.DeviceCameOnline}" />
+                    <ComboBoxItem Content="تغییر IP" Tag="{x:Static entities:ChangeType.IpAddressChanged}" />
+                    <ComboBoxItem Content="تغییر نام میزبان" Tag="{x:Static entities:ChangeType.HostnameChanged}" />
+                    <ComboBoxItem Content="پورت جدید" Tag="{x:Static entities:ChangeType.NewOpenPort}" />
+                    <ComboBoxItem Content="تغییر کاربر" Tag="{x:Static entities:ChangeType.UserAssignmentChanged}" />
+                </ComboBox>
+
+                <TextBox Grid.Column="2"
+                         materialDesign:HintAssist.Hint="تعداد"
+                         Text="{Binding DisplayCount, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Margin="0,0,8,0" />
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                    <Button Content="پاک کردن"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Command="{Binding ClearFiltersCommand}"
+                            Margin="0,0,8,0" />
+                    <Button Content="بروزرسانی"
+                            Style="{StaticResource MaterialDesignRaisedButton}"
+                            Command="{Binding LoadChangeLogsCommand}" />
+                </StackPanel>
+            </Grid>
+        </materialDesign:Card>
+
+        <TextBlock Grid.Row="0"
+                   Text="{Binding ErrorMessage}"
+                   Foreground="{StaticResource DangerBrush}"
+                   Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}" />
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding ChangeLogs}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="زمان"
+                                    Binding="{Binding OccurredAtUtc, Converter={StaticResource DateTimeToLocalStringConverter}}"
+                                    Width="140" />
+                <DataGridTextColumn Header="نوع"
+                                    Binding="{Binding Type, Converter={StaticResource ChangeTypeToTextConverter}}"
+                                    Width="160" />
+                <DataGridTextColumn Header="IP"
+                                    Binding="{Binding Device.IpAddress}"
+                                    Width="120" />
+                <DataGridTextColumn Header="نام میزبان"
+                                    Binding="{Binding Device.Hostname}"
+                                    Width="*" />
+                <DataGridTextColumn Header="مقدار قبلی"
+                                    Binding="{Binding OldValue}"
+                                    Width="120" />
+                <DataGridTextColumn Header="مقدار جدید"
+                                    Binding="{Binding NewValue}"
+                                    Width="120" />
+                <DataGridCheckBoxColumn Header="اعلان"
+                                        Binding="{Binding NotificationSent}"
+                                        Width="60" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <ProgressBar Grid.Row="1"
+                     IsIndeterminate="True"
+                     VerticalAlignment="Top"
+                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+    </Grid>
+</UserControl>
